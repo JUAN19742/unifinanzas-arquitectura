@@ -1,0 +1,44 @@
+package com.unifinanzas.finance.exception
+
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+
+@RestControllerAdvice
+class GlobalExceptionHandler {
+
+    private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
+
+    @ExceptionHandler(TransactionNotFoundException::class)
+    fun handleNotFound(ex: TransactionNotFoundException): ResponseEntity<ErrorResponse> {
+        log.warn("Not found: {}", ex.message)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ErrorResponse(status = 404, error = "Not found", message = ex.message ?: ""))
+    }
+
+    @ExceptionHandler(TransactionNotOwnedException::class)
+    fun handleForbidden(ex: TransactionNotOwnedException): ResponseEntity<ErrorResponse> {
+        log.warn("Forbidden: {}", ex.message)
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(ErrorResponse(status = 403, error = "Forbidden", message = ex.message ?: "You don't have permission for this action"))
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleValidation(ex: MethodArgumentNotValidException): ResponseEntity<ErrorResponse> {
+        val details = ex.bindingResult.fieldErrors.map { "${it.field}: ${it.defaultMessage}" }
+        log.warn("Validation failed: {}", details)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+            ErrorResponse(status = 400, error = "Invalid request", message = "Validation errors", details = details)
+        )
+    }
+
+    @ExceptionHandler(Exception::class)
+    fun handleGeneric(ex: Exception): ResponseEntity<ErrorResponse> {
+        log.error("Unexpected error", ex)
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(ErrorResponse(status = 500, error = "Internal error", message = ex.message ?: "Unexpected error occurred"))
+    }
+}
