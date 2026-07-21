@@ -16,7 +16,7 @@ class TransactionService(private val transactionRepository: TransactionRepositor
     private val log = LoggerFactory.getLogger(TransactionService::class.java)
 
     fun listForOwner(ownerSub: String): List<TransactionResponse> =
-        transactionRepository.findByOwnerSub(ownerSub).map { it.toResponse() }
+        transactionRepository.findByOwnerSubAndDeletedFalse(ownerSub).map { it.toResponse() }
 
     fun create(ownerSub: String, request: TransactionRequest): TransactionResponse {
         val transaction = Transaction(
@@ -44,14 +44,17 @@ class TransactionService(private val transactionRepository: TransactionRepositor
         return saved.toResponse()
     }
 
-    fun delete(ownerSub: String, id: Long) {
+    /** Logical delete: flips the flag, the row stays in the database. */
+    fun softDelete(ownerSub: String, id: Long) {
         val transaction = getOwnedOrThrow(ownerSub, id)
-        transactionRepository.delete(transaction)
-        log.info("Transaction [{}] deleted by owner=[{}]", id, ownerSub)
+        transaction.deleted = true
+        transactionRepository.save(transaction)
+        log.info("Transaction [{}] logically deleted by owner=[{}]", id, ownerSub)
     }
 
     private fun getOwnedOrThrow(ownerSub: String, id: Long): Transaction {
         val transaction = transactionRepository.findById(id)
+            .filter { !it.deleted }
             .orElseThrow { TransactionNotFoundException() }
         if (transaction.ownerSub != ownerSub) {
             throw TransactionNotOwnedException()
