@@ -35,9 +35,10 @@ class TransactionController(private val transactionService: TransactionService) 
         @Valid @RequestBody request: TransactionRequest
     ): TransactionResponse = transactionService.update(jwt.subject, id, request)
 
+    /** Logical delete: the row is kept, just marked as deleted. */
     @DeleteMapping("/{id}")
     fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: Long): ResponseEntity<Void> {
-        transactionService.delete(jwt.subject, id)
+        transactionService.softDelete(jwt.subject, id)
         return ResponseEntity.noContent().build()
     }
 }
