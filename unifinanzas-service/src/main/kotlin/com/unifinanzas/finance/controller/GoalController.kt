@@ -1,0 +1,27 @@
+package com.unifinanzas.finance.controller
+
+import com.unifinanzas.finance.dto.GoalRequest
+import com.unifinanzas.finance.dto.GoalResponse
+import com.unifinanzas.finance.service.GoalService
+import jakarta.validation.Valid
+import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/finance/goals")
+class GoalController(private val goalService: GoalService) {
+
+    @GetMapping
+    fun list(@AuthenticationPrincipal jwt: Jwt): List<GoalResponse> =
+        goalService.listForOwner(jwt.subject)
+
+    @PostMapping
+    fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: GoalRequest): ResponseEntity<GoalResponse> =
+        ResponseEntity.status(201).body(goalService.create(jwt.subject, request))
+}
