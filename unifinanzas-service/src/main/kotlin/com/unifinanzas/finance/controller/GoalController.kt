@@ -7,8 +7,11 @@ import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -24,4 +27,17 @@ class GoalController(private val goalService: GoalService) {
     @PostMapping
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: GoalRequest): ResponseEntity<GoalResponse> =
         ResponseEntity.status(201).body(goalService.create(jwt.subject, request))
+
+    @PutMapping("/{id}")
+    fun update(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: Long,
+        @Valid @RequestBody request: GoalRequest
+    ): GoalResponse = goalService.update(jwt.subject, id, request)
+
+    @DeleteMapping("/{id}")
+    fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: Long): ResponseEntity<Void> {
+        goalService.softDelete(jwt.subject, id)
+        return ResponseEntity.noContent().build()
+    }
 }

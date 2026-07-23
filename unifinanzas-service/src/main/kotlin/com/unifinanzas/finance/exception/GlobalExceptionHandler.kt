@@ -3,6 +3,7 @@ package com.unifinanzas.finance.exception
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -12,15 +13,15 @@ class GlobalExceptionHandler {
 
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
-    @ExceptionHandler(TransactionNotFoundException::class)
-    fun handleNotFound(ex: TransactionNotFoundException): ResponseEntity<ErrorResponse> {
+    @ExceptionHandler(TransactionNotFoundException::class, GoalNotFoundException::class)
+    fun handleNotFound(ex: RuntimeException): ResponseEntity<ErrorResponse> {
         log.warn("Not found: {}", ex.message)
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ErrorResponse(status = 404, error = "Not found", message = ex.message ?: ""))
     }
 
-    @ExceptionHandler(TransactionNotOwnedException::class)
-    fun handleForbidden(ex: TransactionNotOwnedException): ResponseEntity<ErrorResponse> {
+    @ExceptionHandler(TransactionNotOwnedException::class, GoalNotOwnedException::class, AccessDeniedException::class)
+    fun handleForbidden(ex: RuntimeException): ResponseEntity<ErrorResponse> {
         log.warn("Forbidden: {}", ex.message)
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
             .body(ErrorResponse(status = 403, error = "Forbidden", message = ex.message ?: "You don't have permission for this action"))
