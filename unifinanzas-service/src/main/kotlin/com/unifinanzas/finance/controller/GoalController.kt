@@ -1,5 +1,6 @@
 package com.unifinanzas.finance.controller
 
+import com.unifinanzas.finance.dto.ContributionRequest
 import com.unifinanzas.finance.dto.GoalRequest
 import com.unifinanzas.finance.dto.GoalResponse
 import com.unifinanzas.finance.service.GoalService
@@ -9,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -27,6 +29,13 @@ class GoalController(private val goalService: GoalService) {
     @PostMapping
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody request: GoalRequest): ResponseEntity<GoalResponse> =
         ResponseEntity.status(201).body(goalService.create(jwt.subject, request))
+
+    @PatchMapping("/{id}/contribute")
+    fun contribute(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: Long,
+        @Valid @RequestBody request: ContributionRequest
+    ): GoalResponse = goalService.contribute(jwt.subject, id, request)
 
     @PutMapping("/{id}")
     fun update(
