@@ -1,8 +1,10 @@
 package com.unifinanzas.finance.service
 
+import com.unifinanzas.finance.dto.ContributionRequest
 import com.unifinanzas.finance.dto.GoalRequest
 import com.unifinanzas.finance.dto.GoalResponse
 import com.unifinanzas.finance.entity.Goal
+import com.unifinanzas.finance.exception.GoalAlreadyCompletedException
 import com.unifinanzas.finance.exception.GoalNotFoundException
 import com.unifinanzas.finance.exception.GoalNotOwnedException
 import com.unifinanzas.finance.mapper.toResponse
@@ -42,7 +44,21 @@ class GoalService(private val goalRepository: GoalRepository) {
         return saved.toResponse()
     }
 
-    /** Logical delete: flips the flag, the row stays in the database. */
+    fun contribute(ownerSub: String, id: Long, request: ContributionRequest): GoalResponse {
+        val goal = getOwnedOrThrow(ownerSub, id)
+        if (goal.status == "COMPLETED") {
+            throw GoalAlreadyCompletedException()
+        }
+        goal.currentAmount = goal.currentAmount.add(request.amount)
+        if (goal.currentAmount >= goal.targetAmount) {
+            goal.status = "COMPLETED"
+            log.info("Goal [{}] reached its target and is now COMPLETED", id)
+        }
+        val saved = goalRepository.save(goal)
+        log.info("Contribution of [{}] recorded for goal=[{}]", request.amount, id)
+        return saved.toResponse()
+    }
+
     fun softDelete(ownerSub: String, id: Long) {
         val goal = getOwnedOrThrow(ownerSub, id)
         goal.deleted = true

@@ -28,6 +28,12 @@ data class GoalRequest(
     val targetDate: LocalDate
 )
 
+data class ContributionRequest(
+    @field:NotNull(message = "amount is required")
+    @field:Positive(message = "amount must be greater than zero")
+    val amount: BigDecimal
+)
+
 data class GoalResponse(
     val id: Long,
     val name: String,
