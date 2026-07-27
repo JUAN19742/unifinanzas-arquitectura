@@ -1,6 +1,7 @@
 package com.unifinanzas.finance.controller
 
 import com.unifinanzas.finance.dto.ContributionRequest
+import com.unifinanzas.finance.dto.ContributionResponse
 import com.unifinanzas.finance.dto.GoalRequest
 import com.unifinanzas.finance.dto.GoalResponse
 import com.unifinanzas.finance.service.GoalService
@@ -37,6 +38,11 @@ class GoalController(private val goalService: GoalService) {
         @Valid @RequestBody request: ContributionRequest
     ): GoalResponse = goalService.contribute(jwt.subject, id, request)
 
+    /** Full history of individual contributions made towards this goal. */
+    @GetMapping("/{id}/contributions")
+    fun listContributions(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: Long): List<ContributionResponse> =
+        goalService.listContributions(jwt.subject, id)
+
     @PutMapping("/{id}")
     fun update(
         @AuthenticationPrincipal jwt: Jwt,
@@ -44,6 +50,7 @@ class GoalController(private val goalService: GoalService) {
         @Valid @RequestBody request: GoalRequest
     ): GoalResponse = goalService.update(jwt.subject, id, request)
 
+    /** Logical delete: the row is kept, just marked as deleted. */
     @DeleteMapping("/{id}")
     fun delete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: Long): ResponseEntity<Void> {
         goalService.softDelete(jwt.subject, id)
