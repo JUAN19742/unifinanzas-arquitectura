@@ -12,10 +12,6 @@ class UserService(private val userRepository: UserRepository) {
 
     private val log = LoggerFactory.getLogger(UserService::class.java)
 
-    /**
-     * Just-In-Time provisioning: the first time a valid token arrives for
-     * someone with no local profile yet, we create it right here.
-     */
     fun getOrCreateProfile(cognitoSub: String, email: String?, name: String): UserResponse {
         val existing = userRepository.findByCognitoSub(cognitoSub)
         if (existing.isPresent) {
@@ -25,4 +21,6 @@ class UserService(private val userRepository: UserRepository) {
         val created = userRepository.save(User(cognitoSub = cognitoSub, email = email, name = name))
         return created.toResponse()
     }
+
+    fun listAll(): List<UserResponse> = userRepository.findAll().map { it.toResponse() }
 }
