@@ -10,3 +10,7 @@ data class UserResponse(
     val createdAt: LocalDateTime,
     val active: Boolean
 )
+
+data class UpdateStatusRequest(
+    val active: Boolean
+)
