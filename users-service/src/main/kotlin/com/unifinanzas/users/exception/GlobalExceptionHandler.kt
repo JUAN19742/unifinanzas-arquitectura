@@ -12,6 +12,13 @@ class GlobalExceptionHandler {
 
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
+    @ExceptionHandler(UserNotFoundException::class)
+    fun handleNotFound(ex: UserNotFoundException): ResponseEntity<ErrorResponse> {
+        log.warn("User not found: {}", ex.message)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ErrorResponse(status = 404, error = "Not found", message = ex.message ?: ""))
+    }
+
     @ExceptionHandler(AccessDeniedException::class)
     fun handleForbidden(ex: AccessDeniedException): ResponseEntity<ErrorResponse> {
         log.warn("Access denied: {}", ex.message)
