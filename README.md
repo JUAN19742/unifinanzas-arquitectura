@@ -19,6 +19,18 @@ Un solo comando levanta: las dos bases PostgreSQL, pgAdmin, los dos microservici
 
 **Puerto de host:** `8080` (nginx). Si choca con otro proyecto corriendo en tu máquina, cámbialo en `docker-compose.yml` (sección `nginx.ports`).
 
+### Si ya lo corriste antes de este último cambio de esquema
+
+`Contribution` es una **entidad débil**: una fila solo tiene sentido junto con una `Goal` Y una `Transaction` al mismo tiempo — nunca crea dinero nuevo, solo destina parte de una transacción de **ingreso que ya existe** hacia una meta (ver la sección "Cómo funcionan las contribuciones" más abajo). Hibernate no puede agregar una columna `NOT NULL` con llave foránea a una tabla que ya tiene filas. Si ya tenías datos de una corrida anterior (por ejemplo, si tu tabla `contributions` todavía no tiene la columna `transaction_id`):
+
+```bash
+docker compose down
+docker volume rm ae_2026_01_rueda_1462_unifinanzas_postgres_finance_data
+docker compose up --build
+```
+
+(el nombre exacto del volumen puede variar un poco según el nombre de tu carpeta — confírmalo con `docker volume ls` si el comando de arriba no lo encuentra)
+
 ---
 
 ## Diagrama de arquitectura
@@ -66,6 +78,31 @@ flowchart TB
 
 ---
 
+## Cómo funcionan las contribuciones
+
+Aportar a una meta **no crea dinero nuevo** — destina parte de una transacción de **ingreso que ya registraste** hacia esa meta. `Contribution` es una entidad débil: una fila solo tiene sentido junto con una `Goal` Y una `Transaction` específicas, nunca por sí sola.
+
+```json
+PATCH /finance/goals/{id}/contribute
+{
+  "transactionId": 5,
+  "amount": 100.00
+}
+```
+
+**Validaciones, en este orden:**
+1. La meta existe, es tuya, y no está borrada lógicamente
+2. La meta no está `COMPLETED`
+3. El monto pedido no puede superar lo que falta para llegar a la meta (`targetAmount - currentAmount`) — nunca se puede "pasar" del objetivo (`ContributionExceedsGoalTargetException`, 400)
+4. La transacción (`transactionId`) existe y no está borrada
+5. La transacción es tuya (`TransactionNotOwnedException`, 403, si no)
+6. La transacción es de tipo `INCOME` — una `EXPENSE` no puede "financiar" nada (`TransactionNotIncomeException`, 400)
+7. El monto pedido, sumado a todo lo que ya se haya aportado antes usando esa misma transacción, no puede superar el monto total de la transacción (`InsufficientTransactionAmountException`, 400) — así una transacción de $200 no se puede "gastar" dos veces repartiéndola entre varias metas por más de lo que vale
+
+Cada meta devuelve además un campo **`remainingAmount`** (`targetAmount - currentAmount`) — así el cliente no tiene que calcularlo, y con la validación del punto 3 ese número nunca es negativo.
+
+Ejemplo: una meta de $1000 con $200 ya aportados tiene `remainingAmount: 800`. Un intento de aportar $1000 de una sola vez se rechaza (solo faltan 800) — pero sí puedes aportar hasta $800, en una o varias veces, usando una o varias transacciones de ingreso.
+
 ## Estructura del repositorio
 
 ```
@@ -99,22 +136,6 @@ Configuración por variables de entorno (`AWS_COGNITO_USER_POOL_ID`, `AWS_COGNIT
 **El backend nunca emite tokens.** El cliente se autentica directo contra Cognito (Hosted UI, SDK, o el flujo OAuth2 configurado en la colección de Postman) y manda el `access_token` resultante en cada petición.
 
 ---
-
-## Estándar de logging
-
-Formato de una sola línea, campos separados por ` | `, siempre en este orden:
-
-```
-<timestamp> | <LEVEL> | <servicio> | sub=<cognito-sub|anonimo> | <logger> | msg
-```
-
-Donde `msg` normalmente incluye `event=<recurso>.<acción>` seguido de `msg=<texto>` y pares `clave=valor` adicionales. Ejemplo real:
-
-```
-2026-08-04T10:15:23.481-05:00 | INFO  | unifinanzas | sub=a478e438-70f1-70b3-ada6-f20612e9bbb9 | c.u.f.controller.TransactionController | event=http.request | msg=POST /finance/transactions
-2026-08-04T10:15:23.502-05:00 | INFO  | unifinanzas | sub=a478e438-70f1-70b3-ada6-f20612e9bbb9 | c.u.f.service.TransactionService | event=transaction.created | msg=Transaction created | transactionId=12 type=EXPENSE amount=8.50
-2026-08-04T10:15:23.510-05:00 | INFO  | unifinanzas | sub=a478e438-70f1-70b3-ada6-f20612e9bbb9 | c.u.f.controller.TransactionController | event=http.response | msg=201 POST /finance/transactions
-```
 
 **Cómo se implementa** (código, no configuración manual por endpoint):
 - `timestamp`, `LEVEL` y `<servicio>` los pone el patrón de Logback (`%d`, `%-5level`, `${spring.application.name}`) — nunca se escriben a mano.
@@ -166,14 +187,3 @@ Las pruebas usan **H2 en memoria** (solo para tests — la app real siempre corr
 - **`SecurityIntegrationTest`** (en ambos servicios) — la cadena real de Spring Security, no simulada: confirma 401 sin token, 403 con rol insuficiente, y 200 con el rol correcto
 
 **Cobertura:** se mide con el coverage del propio IDE (IntelliJ: *Run with Coverage*), tal como pide la rúbrica. Se excluyen de la medición: clases de configuración (`*Config.kt`), la clase `*Application.kt`, DTOs sin lógica, y las entidades (sin comportamiento propio más allá de contener datos).
-
-## Estado (Criterios 1-4 de la rúbrica)
-
-- [x] Monorepo único, nginx como puerto único, `expose:` en el resto, healthcheck por servicio, base de datos por microservicio, Cognito por variables de entorno
-- [x] Logging: formato estándar, `sub` en MDC, entrada/salida de cada petición (incluidas las rechazadas), SQL con parámetros, logging del motor de Postgres, auditoría en updates
-- [x] pgAdmin con las dos conexiones pre-registradas
-- [x] Logs a la mano vía `docker compose logs -f` (todo escribe a stdout)
-- [ ] Criterio 5 (nombre/entrega) — pendiente de subir así a GitHub
-- [x] Criterio 6 (tests) — 16 archivos de test entre los dos servicios: services, mappers, controllers, el converter de JWT, `CognitoAdminService`, y pruebas de seguridad reales (401/403/200) — **pendiente de correr `gradle test` para confirmar que compilan y pasan, no se pudo verificar en el entorno donde se escribieron**
-- [x] Criterio 7 (Postman) — environment separado, aserciones en cada request, carpeta dedicada de casos de error/autorización
-- [ ] Criterio 8 (Cognito) — ya funciona, falta completar la documentación fina

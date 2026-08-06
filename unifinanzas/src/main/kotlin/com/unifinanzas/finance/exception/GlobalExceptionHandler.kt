@@ -29,8 +29,8 @@ class GlobalExceptionHandler {
             .body(ErrorResponse(status = 403, error = "Forbidden", message = ex.message ?: "You don't have permission for this action"))
     }
 
-    @ExceptionHandler(GoalAlreadyCompletedException::class)
-    fun handleGoalAlreadyCompleted(ex: GoalAlreadyCompletedException): ResponseEntity<ErrorResponse> {
+    @ExceptionHandler(GoalAlreadyCompletedException::class, TransactionNotIncomeException::class, InsufficientTransactionAmountException::class, ContributionExceedsGoalTargetException::class)
+    fun handleContributionRejected(ex: RuntimeException): ResponseEntity<ErrorResponse> {
         log.info("Rejected contribution: {}", ex.message)
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .body(ErrorResponse(status = 400, error = "Invalid operation", message = ex.message ?: ""))

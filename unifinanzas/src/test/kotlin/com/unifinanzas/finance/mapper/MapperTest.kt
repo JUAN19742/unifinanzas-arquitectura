@@ -42,19 +42,22 @@ class MapperTest {
         assertEquals("ACADEMIC", response.goalType)
         assertEquals(0, response.targetAmount.compareTo(BigDecimal("200.00")))
         assertEquals(0, response.currentAmount.compareTo(BigDecimal("50.00")))
+        assertEquals(0, response.remainingAmount.compareTo(BigDecimal("150.00")))
         assertEquals("ACTIVE", response.status)
     }
 
     @Test
-    fun `Contribution toResponse maps every field including the parent goal id`() {
+    fun `Contribution toResponse maps every field including the parent goal id and the linked transaction id`() {
         val goal = Goal(id = 7L, ownerSub = "sub-1", name = "Course", goalType = "ACADEMIC", targetAmount = BigDecimal("100.00"), targetDate = LocalDate.now().plusMonths(1))
+        val transaction = Transaction(id = 42L, ownerSub = "sub-1", category = "Savings", type = "EXPENSE", amount = BigDecimal("25.00"), date = LocalDate.now())
         val contributedAt = LocalDateTime.of(2026, 7, 24, 10, 0)
-        val contribution = Contribution(id = 9L, goal = goal, amount = BigDecimal("25.00"), contributedAt = contributedAt)
+        val contribution = Contribution(id = 9L, goal = goal, transaction = transaction, amount = BigDecimal("25.00"), contributedAt = contributedAt)
 
         val response = contribution.toResponse()
 
         assertEquals(9L, response.id)
         assertEquals(7L, response.goalId)
+        assertEquals(42L, response.transactionId)
         assertEquals(0, response.amount.compareTo(BigDecimal("25.00")))
         assertEquals(contributedAt, response.contributedAt)
     }

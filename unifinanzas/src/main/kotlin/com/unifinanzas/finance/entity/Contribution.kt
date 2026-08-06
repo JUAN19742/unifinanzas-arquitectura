@@ -13,10 +13,13 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 /**
- * One row per contribution made towards a Goal — this is what gives goals a
- * real history instead of just a single "currentAmount" number that overwrites
- * itself. This is the third entity for this microservice's own database
- * (replacing the earlier Category entity).
+ * A weak entity: a row only makes sense in the context of BOTH a Goal and a
+ * Transaction — it doesn't stand on its own. It represents a slice of an
+ * existing INCOME transaction being earmarked towards a savings goal (see
+ * GoalService.contribute) — no money is created here, it's only allocated.
+ * This is what connects all three tables of this database in the ERD,
+ * entirely within this microservice's own data — no relationship ever
+ * crosses into the users microservice.
  */
 @Entity
 @Table(name = "contributions")
@@ -27,6 +30,11 @@ class Contribution(
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "goal_id", nullable = false)
     var goal: Goal,
+
+    /** The INCOME transaction this contribution is funded from. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transaction_id", nullable = false)
+    var transaction: Transaction,
 
     @Column(nullable = false)
     var amount: BigDecimal,

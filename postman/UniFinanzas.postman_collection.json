@@ -1,717 +1,13 @@
 {
   "info": {
-    "_postman_id": "ba46b51c-df4b-4ed8-9366-96c842194c01",
+    "_postman_id": "b7e1a2c0-unifinanzas-arch-0002",
     "name": "UniFinanzas",
     "description": "Both microservices, reached through the nginx gateway. OAuth 2.0 is configured once at the collection level. Uses {{baseUrl}} from the companion environment file (UniFinanzas.postman_environment.json) — import both.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "55055810"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "item": [
-    {
-      "name": "Users Service",
-      "item": [
-        {
-          "name": "Get my profile (JIT-provisioned on first call)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Response has a cognitoSub', function () { pm.expect(pm.response.json()).to.have.property('cognitoSub'); });",
-                  "pm.test('Response is valid JSON', function () { pm.response.to.be.json; });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "me"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "[Admin] List all users",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "users"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "[Admin] Enable/disable a user (logical status)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('active field matches what was sent', function () { pm.expect(pm.response.json().active).to.eql(false); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"active\": false\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/admin/users/1/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "users",
-                "1",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Finance Service — Transactions",
-      "item": [
-        {
-          "name": "List my transactions",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create a transaction",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('Returns the created transaction with an id', function () { pm.expect(pm.response.json()).to.have.property('id'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"amount\": 8.5,\n  \"date\": \"2026-08-01\",\n  \"description\": \"Lunch\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update a transaction",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"amount\": 9.75,\n  \"date\": \"2026-08-01\",\n  \"description\": \"Lunch (updated)\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete a transaction (logical delete)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Finance Service — Goals",
-      "item": [
-        {
-          "name": "List my goals",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create a goal",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('New goal starts ACTIVE with currentAmount 0', function () { const b = pm.response.json(); pm.expect(b.status).to.eql('ACTIVE'); pm.expect(b.currentAmount).to.eql(0); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Certification course\",\n  \"goalType\": \"ACADEMIC\",\n  \"targetAmount\": 200.0,\n  \"targetDate\": \"2026-12-01\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update a goal",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"AWS certification course\",\n  \"goalType\": \"ACADEMIC\",\n  \"targetAmount\": 220.0,\n  \"targetDate\": \"2026-12-15\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete a goal (logical delete)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Finance Service — Contributions",
-      "item": [
-        {
-          "name": "Contribute to a goal",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('currentAmount increased', function () { pm.expect(pm.response.json().currentAmount).to.be.above(0); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"amount\": 25.0\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals/1/contribute",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals",
-                "1",
-                "contribute"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "List contribution history for a goal",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals/1/contributions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals",
-                "1",
-                "contributions"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Error & Authorization Cases",
-      "item": [
-        {
-          "name": "401 — no token at all",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
-                  "pm.test('Body reports Unauthorized', function () { pm.expect(pm.response.json().status).to.eql(401); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/users/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "me"
-              ]
-            },
-            "description": "No Authorization header is sent — Cognito never even gets involved, Spring Security rejects it before reaching any controller."
-          },
-          "response": []
-        },
-        {
-          "name": "403 — authenticated but wrong role (student hitting an admin route)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
-                  "pm.test('Body reports Forbidden', function () { pm.expect(pm.response.json().status).to.eql(403); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/admin/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "admin",
-                "users"
-              ]
-            },
-            "description": "Uses the collection's normal (student) token against an ADMIN-only route. Requires being logged in as a STUDENT-group user when running this request."
-          },
-          "response": []
-        },
-        {
-          "name": "404 — transaction that does not exist",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
-                  "pm.test('Body reports Not found', function () { pm.expect(pm.response.json().status).to.eql(404); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"amount\": 5.0,\n  \"date\": \"2026-08-01\",\n  \"description\": null\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions/999999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions",
-                "999999"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "400 — invalid transaction type",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
-                  "pm.test('Body reports validation errors', function () { pm.expect(pm.response.json().error).to.eql('Invalid request'); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"NOT_A_VALID_TYPE\",\n  \"amount\": 5.0,\n  \"date\": \"2026-08-01\",\n  \"description\": null\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "400 — contributing to an already-completed goal",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Either 200 (goal not full yet) or 400 (already completed) — run this twice in a row to see the 400', function () { pm.expect([200, 400]).to.include(pm.response.code); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"amount\": 999999.0\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/finance/goals/1/contribute",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "goals",
-                "1",
-                "contribute"
-              ]
-            },
-            "description": "Run this request TWICE in a row with a large amount: the first call completes the goal, the second one should return 400 GoalAlreadyCompletedException."
-          },
-          "response": []
-        },
-        {
-          "name": "403 — editing a transaction that belongs to a different user",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('403 if this id belongs to someone else, 404 if it does not exist, 204 if it is actually yours', function () { pm.expect([204, 403, 404]).to.include(pm.response.code); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/finance/transactions/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "finance",
-                "transactions",
-                "1"
-              ]
-            },
-            "description": "To see a real 403 here, first find a transaction id created by a DIFFERENT Cognito user and point this request's id at it."
-          },
-          "response": []
-        }
-      ]
-    }
-  ],
   "auth": {
     "type": "oauth2",
     "oauth2": [
-      {
-        "key": "clientId",
-        "value": "",
-        "type": "string"
-      },
-      {
-        "key": "tokenName",
-        "value": "UniFinanzas Estudiante",
-        "type": "string"
-      },
       {
         "key": "grantType",
         "value": "authorization_code_with_pkce",
@@ -725,6 +21,11 @@
       {
         "key": "accessTokenUrl",
         "value": "https://us-east-1mkpxicrwd.auth.us-east-1.amazoncognito.com/oauth2/token",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "66g838ibtulo85t3fu4bhr4d30",
         "type": "string"
       },
       {
@@ -753,44 +54,826 @@
         "type": "string"
       },
       {
+        "key": "tokenName",
+        "value": "UniFinanzas Access Token",
+        "type": "string"
+      },
+      {
         "key": "useBrowser",
         "value": true,
         "type": "boolean"
       }
     ]
   },
-  "event": [
+  "item": [
     {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          ""
-        ]
-      }
+      "name": "Users Service",
+      "item": [
+        {
+          "name": "Get my profile (JIT-provisioned on first call)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response has a cognitoSub', function () { pm.expect(pm.response.json()).to.have.property('cognitoSub'); });",
+                  "pm.test('Response is valid JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Admin] List all users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Admin] Enable/disable a user (logical status)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "1",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('active field matches what was sent', function () { pm.expect(pm.response.json().active).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          ""
-        ]
-      }
-    }
-  ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": ""
+      "name": "Finance Service — Transactions",
+      "item": [
+        {
+          "name": "List my transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"amount\": 8.5,\n  \"date\": \"2026-08-01\",\n  \"description\": \"Lunch\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Returns the created transaction with an id', function () { pm.expect(pm.response.json()).to.have.property('id'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update a transaction",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"amount\": 9.75,\n  \"date\": \"2026-08-01\",\n  \"description\": \"Lunch (updated)\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete a transaction (logical delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "key": "auth_secret_0fnx",
-      "secret": true
+      "name": "Finance Service — Goals",
+      "item": [
+        {
+          "name": "List my goals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Certification course\",\n  \"goalType\": \"ACADEMIC\",\n  \"targetAmount\": 200.0,\n  \"targetDate\": \"2026-12-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('New goal starts ACTIVE with currentAmount 0', function () { const b = pm.response.json(); pm.expect(b.status).to.eql('ACTIVE'); pm.expect(b.currentAmount).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update a goal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AWS certification course\",\n  \"goalType\": \"ACADEMIC\",\n  \"targetAmount\": 220.0,\n  \"targetDate\": \"2026-12-15\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete a goal (logical delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finance Service — Contributions",
+      "item": [
+        {
+          "name": "Contribute to a goal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1/contribute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1",
+                "contribute"
+              ]
+            },
+            "description": "transactionId must point to an INCOME transaction you own, with enough unallocated amount left to cover this contribution.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": 5,\n  \"amount\": 25.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('currentAmount increased', function () { pm.expect(pm.response.json().currentAmount).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List contribution history for a goal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1/contributions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1",
+                "contributions"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error & Authorization Cases",
+      "item": [
+        {
+          "name": "401 — no token at all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "No Authorization header is sent — Cognito never even gets involved, Spring Security rejects it before reaching any controller.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Body reports Unauthorized', function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 — authenticated but wrong role (student hitting an admin route)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Uses the collection's normal (student) token against an ADMIN-only route. Requires being logged in as a STUDENT-group user when running this request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+                  "pm.test('Body reports Forbidden', function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — transaction that does not exist",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "999999"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"EXPENSE\",\n  \"amount\": 5.0,\n  \"date\": \"2026-08-01\",\n  \"description\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Body reports Not found', function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — invalid transaction type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Food\",\n  \"type\": \"NOT_A_VALID_TYPE\",\n  \"amount\": 5.0,\n  \"date\": \"2026-08-01\",\n  \"description\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body reports validation errors', function () { pm.expect(pm.response.json().error).to.eql('Invalid request'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — contributing to an already-completed goal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1/contribute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1",
+                "contribute"
+              ]
+            },
+            "description": "Run this request TWICE in a row with a large amount and a transactionId you own that has enough available balance: the first call completes the goal, the second one should return 400 GoalAlreadyCompletedException.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": 5,\n  \"amount\": 999999.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Either 200 (goal not full yet) or 400 (already completed) — run this twice in a row to see the 400', function () { pm.expect([200, 400]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 — editing a transaction that belongs to a different user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/finance/transactions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "transactions",
+                "1"
+              ]
+            },
+            "description": "To see a real 403 here, first find a transaction id created by a DIFFERENT Cognito user and point this request's id at it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 if this id belongs to someone else, 404 if it does not exist, 204 if it is actually yours', function () { pm.expect([204, 403, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — funding a contribution from an EXPENSE transaction",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": 1,\n  \"amount\": 5.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1/contribute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1",
+                "contribute"
+              ]
+            },
+            "description": "transactionId here should point to a transaction of type EXPENSE that you own — the request must be rejected with TransactionNotIncomeException."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body reports Invalid operation', function () { pm.expect(pm.response.json().error).to.eql('Invalid operation'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — contribution amount exceeds what's left on the transaction",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": 5,\n  \"amount\": 999999.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1/contribute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1",
+                "contribute"
+              ]
+            },
+            "description": "Ask for far more than the referenced transaction is actually worth (or than it has left after previous contributions) — must return 400 InsufficientTransactionAmountException."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — contribution would overshoot the goal's target",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": 5,\n  \"amount\": 999999.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/finance/goals/1/contribute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "finance",
+                "goals",
+                "1",
+                "contribute"
+              ]
+            },
+            "description": "Ask for far more than what's left to reach the goal's target (targetAmount - currentAmount) — must return 400 ContributionExceedsGoalTargetException, even if the transaction itself could cover it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Body reports Invalid operation', function () { pm.expect(pm.response.json().error).to.eql('Invalid operation'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

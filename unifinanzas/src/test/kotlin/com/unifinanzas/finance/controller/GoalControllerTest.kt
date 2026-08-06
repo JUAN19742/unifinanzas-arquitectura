@@ -29,7 +29,7 @@ class GoalControllerTest {
     @Test
     fun `create returns 201 with the created goal`() {
         val request = GoalRequest("Course", "ACADEMIC", BigDecimal("100.00"), LocalDate.now().plusMonths(1))
-        val response = GoalResponse(1L, "Course", "ACADEMIC", BigDecimal("100.00"), BigDecimal.ZERO, LocalDate.now().plusMonths(1), "ACTIVE")
+        val response = GoalResponse(1L, "Course", "ACADEMIC", BigDecimal("100.00"), BigDecimal.ZERO, BigDecimal("100.00"), LocalDate.now().plusMonths(1), "ACTIVE")
         whenever(goalService.create("sub-1", request)).thenReturn(response)
 
         val result = controller.create(jwt("sub-1"), request)
@@ -40,10 +40,10 @@ class GoalControllerTest {
 
     @Test
     fun `contribute delegates to the service with the id and the amount`() {
-        val response = GoalResponse(1L, "Course", "ACADEMIC", BigDecimal("100.00"), BigDecimal("30.00"), LocalDate.now().plusMonths(1), "ACTIVE")
-        whenever(goalService.contribute("sub-1", 1L, ContributionRequest(BigDecimal("30.00")))).thenReturn(response)
+        val response = GoalResponse(1L, "Course", "ACADEMIC", BigDecimal("100.00"), BigDecimal("30.00"), BigDecimal("70.00"), LocalDate.now().plusMonths(1), "ACTIVE")
+        whenever(goalService.contribute("sub-1", 1L, ContributionRequest(5L, BigDecimal("30.00")))).thenReturn(response)
 
-        val result = controller.contribute(jwt("sub-1"), 1L, ContributionRequest(BigDecimal("30.00")))
+        val result = controller.contribute(jwt("sub-1"), 1L, ContributionRequest(5L, BigDecimal("30.00")))
 
         assertEquals(response, result)
     }
